@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECOHUELLA Perú | Movilidad Sostenible Universitaria</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR ÚNICA (1 SOLA FILA) -->
+  <header class="header-unico">
+    <nav class="nav-unica" aria-label="Navegación principal">
+      <!-- Extremo Izquierdo: Logo ecológico + ECOHUELLA + Perú -->
+      <a href="#inicio" class="marca-logo" data-ir="vista-alternativas" aria-label="Ir al inicio de ECOHUELLA Perú">
+        <span class="marca-icono" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        <span class="marca-textos">
+          <strong class="marca-nombre">ECOHUELLA</strong>
+          <small class="marca-subnombre">Perú</small>
+        </span>
+      </a>
+
+      <!-- Centro: Apartados principales -->
+      <div class="nav-centro" role="tablist" aria-label="Secciones principales">
+        <button type="button" class="nav-item activo" role="tab" aria-selected="true" data-vista="vista-alternativas">
+          Alternativas
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-vista="vista-dano">
+          Ver daño
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-vista="vista-comparar">
+          Comparar alternativas
+        </button>
+      </div>
+
+      <!-- Extremo Derecho: Notificación + Perfil -->
+      <div class="nav-derecha">
+        <button type="button" class="btn-icono-campana" id="btn-notificaciones" aria-label="Alertas ecológicas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="punto-notificacion" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="btn-perfil-usuario" id="btn-abrir-perfil" data-vista="vista-perfil">
+          <span class="avatar-circulo" id="avatar-inicial" aria-hidden="true">E</span>
+          <span id="nombre-perfil-header">Perfil</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+
+    <!-- =================================================================
+         SEGMENTO 1: ALTERNATIVAS (HERO + FILTROS + 2 COLUMNAS + MAPA Y GUÍA)
+         ================================================================= -->
+    <section id="vista-alternativas" class="vista-panel activo" role="tabpanel">
+      <div class="hero-buscador">
+        <h1>Reduce tu huella ecológica universitaria</h1>
+        <p>Explora alternativas sostenibles para trasladarte al campus, filtra según tus opciones y consulta el mapa y guía de uso.</p>
+
+        <div class="barra-busqueda-principal">
+          <label for="input-buscar-alt" class="sr-only">Buscar alternativa ecológica</label>
+          <input type="search" id="input-buscar-alt" class="input-busqueda" placeholder="Buscar alternativa (ej. Bicicleta, Bus universitario, Caminata, Auto compartido)">
+          <button type="button" id="btn-buscar-alt" class="btn btn-secundario">Buscar</button>
+        </div>
+
+        <div class="filtros-checkbox-fila" role="group" aria-label="Filtros rápidos de transporte">
+          <label class="check-etiqueta">
+            <input type="checkbox" id="chk-cero-emision"> Cero emisiones (0 g CO₂)
+          </label>
+          <label class="check-etiqueta">
+            <input type="checkbox" id="chk-economico"> Bajo costo universitario
+          </label>
+          <label class="check-etiqueta">
+            <input type="checkbox" id="chk-larga-distancia"> Larga distancia (+10 km)
+          </label>
+        </div>
+      </div>
+
+      <!-- Layout de 2 Columnas -->
+      <div class="layout-dos-columnas">
+        <!-- Columna Izquierda: Lista de Alternativas + Mapa de Rutas -->
+        <div class="columna-izquierda">
+          <p id="contador-alternativas" class="texto-contador" aria-live="polite"></p>
+          <div id="lista-tarjetas-alternativas" class="pila-tarjetas"></div>
+
+          <!-- Mapa interactivo de manejo de Bus, Bicicleta o Auto -->
+          <article class="tarjeta-mapa-rutas" aria-labelledby="titulo-mapa-campus">
+            <div class="cabecera-mapa">
+              <div>
+                <span class="etiqueta-estado estado-activo">Mapa de rutas hacia el campus</span>
+                <h2 id="titulo-mapa-campus" style="margin-top: 6px;">Simulador de recorrido: Bicicleta, Bus o Auto</h2>
+              </div>
+              <div class="selector-modo-mapa" role="group" aria-label="Modo de transporte en el mapa">
+                <button type="button" class="btn btn-secundario btn-modo-mapa activo" data-modo="bicicleta">Bicicleta</button>
+                <button type="button" class="btn btn-borde btn-modo-mapa" data-modo="bus">Bus</button>
+                <button type="button" class="btn btn-borde btn-modo-mapa" data-modo="auto">Auto</button>
+              </div>
+            </div>
+
+            <div class="contenedor-mapa-visual">
+              <!-- Mapa SVG esquemático universitario -->
+              <div class="mapa-svg-caja" aria-label="Esquema visual de rutas hacia la universidad">
+                <svg viewBox="0 0 420 210" width="100%" height="100%" role="img" aria-label="Mapa con ciclovía, corredor de bus y vía vehicular">
+                  <rect x="0" y="0" width="420" height="210" rx="10" fill="#F0FDF4"></rect>
+                  <!-- Áreas verdes -->
+                  <circle cx="70" cy="50" r="28" fill="#DCFCE7"></circle>
+                  <circle cx="345" cy="155" r="35" fill="#DCFCE7"></circle>
+                  <!-- Vía Auto (Gris/Alerta) -->
+                  <path id="ruta-svg-auto" d="M 40 165 Q 200 185 375 55" fill="none" stroke="#94A3B8" stroke-width="5" stroke-dasharray="8 6"></path>
+                  <!-- Corredor Bus (Verde Oscuro) -->
+                  <path id="ruta-svg-bus" d="M 40 120 L 210 120 L 375 55" fill="none" stroke="#14532D" stroke-width="5" stroke-dasharray="10 4"></path>
+                  <!-- Ciclovía (Verde Claro Acento) -->
+                  <path id="ruta-svg-bicicleta" d="M 40 75 Q 195 35 375 55" fill="none" stroke="#22C55E" stroke-width="7"></path>
+                  <!-- Punto Inicio -->
+                  <circle cx="40" cy="115" r="10" fill="#14532D"></circle>
+                  <text x="18" y="145" font-size="11" font-weight="bold" fill="#0F172A">Paradero Base</text>
+                  <!-- Punto Campus -->
+                  <rect x="355" y="38" width="46" height="30" rx="6" fill="#14532D"></rect>
+                  <text x="361" y="57" font-size="10" font-weight="bold" fill="#FFFFFF">CAMPUS</text>
+                </svg>
+              </div>
+
+              <!-- Guía al costado de cada uso -->
+              <div class="guia-costado-mapa" id="guia-uso-mapa" aria-live="polite">
+                <h3>Guía de uso: Bicicleta / Ciclovía</h3>
+                <ul class="lista-guia-mapa">
+                  <li><strong>Carril exclusivo:</strong> Usa la ciclovía universitaria señalizada en verde claro.</li>
+                  <li><strong>Impacto:</strong> 0 g de CO₂ emitidos y ahorro del 100% en pasajes.</li>
+                  <li><strong>Seguridad:</strong> Utiliza casco, luces reflectantes y estaciona en los racks de Puerta 2.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Columna Derecha: Panel Lateral Asistente IA -->
+        <aside class="columna-derecha" aria-label="Asistente IA ecológico">
+          <div class="panel-lateral-ia">
+            <div class="cabecera-panel-ia">
+              <span class="icono-ia" aria-hidden="true">✦</span>
+              <h2>Asistente IA: Eco-Campus</h2>
+            </div>
+            <p class="texto-ia">
+              Si cambias <strong>3 viajes semanales en auto</strong> por <strong>bicicleta o bus universitario</strong>, evitarás emitir <strong>18.4 kg de CO₂ al mes</strong> (equivale a plantar 2 árboles jóvenes).
+            </p>
+            <button type="button" class="btn btn-borde" data-ir="vista-dano" style="width: 100%; margin: 14px 0;">
+              Calcular mi daño exacto
+            </button>
+
+            <div class="ajustes-ia-bloque">
+              <h3>Preferencias de recomendación</h3>
+              <label class="check-bloque">
+                <input type="checkbox" id="ia-chk-ciclovia" checked> Priorizar rutas con ciclovía
+              </label>
+              <label class="check-bloque">
+                <input type="checkbox" id="ia-chk-ahorro" checked> Mostrar ahorro económico
+              </label>
+              <label class="check-bloque">
+                <input type="checkbox" id="ia-chk-grupo"> Sugerir viajes compartidos
+              </label>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SEGMENTO 2: VER DAÑO (CÁLCULO CO2 + CAMBIO DE UNIDADES + RECOMENDACIÓN)
+         ================================================================= -->
+    <section id="vista-dano" class="vista-panel" role="tabpanel">
+      <div class="hero-buscador">
+        <h1>Calcula el daño ambiental de tus traslados</h1>
+        <p>Estima tus emisiones de dióxido de carbono (CO₂), cambia de unidad al instante y recibe acciones para contrarrestarlo.</p>
+      </div>
+
+      <div class="layout-dos-columnas">
+        <div class="columna-izquierda">
+          <article class="tarjeta-calculo-co2">
+            <h2>Calculadora de emisiones CO₂</h2>
+            <div class="grid-inputs-co2">
+              <div class="campo-formulario">
+                <label for="calc-transporte">Medio de transporte principal</label>
+                <select id="calc-transporte" class="input-select">
+                  <option value="0.192">Auto particular (gasolina)</option>
+                  <option value="0.089">Bus / Transporte público</option>
+                  <option value="0.045">Auto compartido (3 estudiantes)</option>
+                  <option value="0.015">Scooter / Bicicleta eléctrica</option>
+                  <option value="0">Bicicleta convencional / Caminata</option>
+                </select>
+              </div>
+
+              <div class="campo-formulario">
+                <label for="calc-km">Distancia diaria ida y vuelta (km)</label>
+                <input type="number" id="calc-km" class="input-select" value="12" min="1" max="150">
+              </div>
+
+              <div class="campo-formulario">
+                <label for="calc-dias">Días que vas a la universidad por semana</label>
+                <select id="calc-dias" class="input-select">
+                  <option value="3">3 días / semana</option>
+                  <option value="5" selected>5 días / semana</option>
+                  <option value="6">6 días / semana</option>
+                </select>
+              </div>
+
+              <div class="campo-formulario">
+                <label for="calc-unidad">Unidad de medida del resultado</label>
+                <select id="calc-unidad" class="input-select">
+                  <option value="kg">Kilogramos (kg CO₂)</option>
+                  <option value="g">Gramos (g CO₂)</option>
+                  <option value="ton">Toneladas (t CO₂)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Resultados abajo claros y sencillos -->
+            <div class="caja-resultados-co2" aria-live="polite">
+              <div class="metrica-item">
+                <span>Emisión semanal estimada</span>
+                <strong id="res-co2-semana">11.52 kg CO₂</strong>
+              </div>
+              <div class="metrica-item">
+                <span>Emisión mensual (4 semanas)</span>
+                <strong id="res-co2-mes">46.08 kg CO₂</strong>
+              </div>
+              <div class="metrica-item">
+                <span>Ciclo académico (16 semanas)</span>
+                <strong id="res-co2-ciclo">184.32 kg CO₂</strong>
+              </div>
+            </div>
+
+            <!-- Recomendación personalizada abajo -->
+            <div class="caja-recomendacion-uso" id="recomendacion-dano-co2" style="margin-top: 16px;">
+              <h3>Recomendación para contrarrestar este impacto</h3>
+              <p id="texto-recomendacion-dano"></p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="columna-derecha">
+          <div class="panel-lateral-ia">
+            <div class="cabecera-panel-ia">
+              <span class="icono-ia" aria-hidden="true">✦</span>
+              <h2>Equivalencia ecológica</h2>
+            </div>
+            <p class="texto-ia" id="equivalencia-arboles-ia">
+              Se necesitan aproximadamente <strong>9 árboles adultos</strong> trabajando todo un año para absorber el CO₂ generado en un ciclo académico con este traslado.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SEGMENTO 3: COMPARAR ALTERNATIVAS (ALTERNATIVA 1 VS 2 + IA POSIBILIDADES)
+         ================================================================= -->
+    <section id="vista-comparar" class="vista-panel" role="tabpanel">
+      <div class="hero-buscador">
+        <h1>Comparar alternativas sostenibles</h1>
+        <p>Contrasta dos opciones de movilidad y recibe una recomendación inteligente adaptada a tus posibilidades.</p>
+      </div>
+
+      <div class="layout-dos-columnas">
+        <div class="columna-izquierda">
+          <div class="grid-comparador">
+            <!-- Alternativa 1 -->
+            <article class="tarjeta-comparar destacada">
+              <span class="etiqueta-estado estado-activo">Alternativa 1</span>
+              <div class="campo-formulario" style="margin-top: 10px;">
+                <label for="select-alt-1">Elige Alternativa 1</label>
+                <select id="select-alt-1" class="input-select"></select>
+              </div>
+              <div id="datos-alt-1" class="lista-especificaciones"></div>
+            </article>
+
+            <!-- Alternativa 2 -->
+            <article class="tarjeta-comparar">
+              <span class="etiqueta-estado estado-neutro">Alternativa 2</span>
+              <div class="campo-formulario" style="margin-top: 10px;">
+                <label for="select-alt-2">Elige Alternativa 2</label>
+                <select id="select-alt-2" class="input-select"></select>
+              </div>
+              <div id="datos-alt-2" class="lista-especificaciones"></div>
+            </article>
+          </div>
+
+          <!-- Posibilidades del usuario para que la IA adapte su consejo -->
+          <div class="caja-recomendacion-uso">
+            <h3>Ajusta tus posibilidades actuales</h3>
+            <div class="filtros-checkbox-fila" style="justify-content: flex-start; margin-top: 10px;">
+              <label class="check-etiqueta">
+                <input type="checkbox" id="pos-presupuesto" checked> Presupuesto estudiantil ajustado
+              </label>
+              <label class="check-etiqueta">
+                <input type="checkbox" id="pos-distancia"> Vivo a más de 10 km del campus
+              </label>
+              <label class="check-etiqueta">
+                <input type="checkbox" id="pos-bicicleta"> Tengo bicicleta propia
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="columna-derecha">
+          <div class="panel-lateral-ia">
+            <div class="cabecera-panel-ia">
+              <span class="icono-ia" aria-hidden="true">✦</span>
+              <h2>Recomendación IA según tus posibilidades</h2>
+            </div>
+            <div id="resultado-ia-comparar-alt" class="texto-ia" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SEGMENTO 4: PERFIL, ACCESIBILIDAD, METAS Y REGISTRO EN TIEMPO REAL
+         ================================================================= -->
+    <section id="vista-perfil" class="vista-panel" role="tabpanel">
+      <div class="hero-buscador">
+        <h1>Perfil Universitario, Accesibilidad y Metas</h1>
+        <p>Personaliza el tamaño de lectura, define tus objetivos ecológicos y gestiona tu cuenta de forma segura.</p>
+      </div>
+
+      <div class="layout-dos-columnas">
+        <!-- Columna Izquierda: Accesibilidad + Metas y Objetivos -->
+        <div class="columna-izquierda">
+          <!-- Control de Accesibilidad Visual -->
+          <article class="tarjeta-comparar" style="margin-bottom: 18px;">
+            <h2>Accesibilidad y tamaño de lectura</h2>
+            <p style="font-size: 0.92rem; color: var(--texto-secundario); margin: 6px 0 14px;">
+              Ajusta el tamaño del texto en toda la plataforma según tu comodidad visual:
+            </p>
+            <div class="acciones-tarjeta" role="group" aria-label="Control de tamaño de texto">
+              <button type="button" class="btn btn-borde btn-tamano-texto" data-escala="14px">Pequeño (A-)</button>
+              <button type="button" class="btn btn-secundario btn-tamano-texto" data-escala="16px">Estándar (A)</button>
+              <button type="button" class="btn btn-borde btn-tamano-texto" data-escala="19px">Grande (A+)</button>
+            </div>
+            <p id="estado-accesibilidad" class="texto-contador" style="margin-top: 10px; margin-bottom: 0;" aria-live="polite">
+              Tamaño actual: Estándar (16px)
+            </p>
+          </article>
+
+          <!-- Metas y Objetivos Ecológicos -->
+          <article class="tarjeta-comparar">
+            <h2>Mis metas y objetivos ecológicos</h2>
+            <p style="font-size: 0.92rem; color: var(--texto-secundario); margin: 6px 0 14px;">
+              Selecciona tu compromiso mensual para reducir emisiones en tu facultad:
+            </p>
+            <div class="campo-formulario" style="margin-bottom: 12px;">
+              <label for="meta-mensual-select">Objetivo de reducción mensual</label>
+              <select id="meta-mensual-select" class="input-select">
+                <option value="15">Meta Inicial: Evitar 15 kg de CO₂ al mes</option>
+                <option value="30" selected>Meta Intermedia: Evitar 30 kg de CO₂ al mes</option>
+                <option value="50">Meta Embajador Verde: Evitar 50 kg de CO₂ al mes</option>
+              </select>
+            </div>
+
+            <div class="progreso-meta-caja">
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600;">
+                <span>Progreso acumulado este mes</span>
+                <span id="porcentaje-meta-texto">18 / 30 kg CO₂ (60%)</span>
+              </div>
+              <div class="medidor-barra" style="height: 12px; margin-top: 8px;">
+                <div id="barra-progreso-meta" class="medidor-relleno" style="width: 60%; background-color: var(--color-acento);"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Columna Derecha: Inicio de Sesión y Registro con Validación en Vivo -->
+        <aside class="columna-derecha">
+          <div class="tarjeta-auth" style="margin: 0;">
+            <div class="tabs-auth">
+              <button type="button" class="btn btn-secundario" id="tab-modo-registro">Crear Cuenta</button>
+              <button type="button" class="btn btn-borde" id="tab-modo-login">Iniciar Sesión</button>
+            </div>
+
+            <!-- Formulario Registro (Visible por defecto para ver barra en tiempo real) -->
+            <form id="form-registro" class="formulario-auth" novalidate>
+              <h2>Registro universitario</h2>
+              <div class="campo-formulario">
+                <label for="reg-nombre">Nombre completo</label>
+                <input type="text" id="reg-nombre" class="input-select" placeholder="Ej. Valeria Quispe" required>
+                <span id="feedback-reg-nombre" class="feedback-vivo" aria-live="polite"></span>
+              </div>
+
+              <div class="campo-formulario">
+                <label for="reg-email">Correo institucional o personal</label>
+                <input type="email" id="reg-email" class="input-select" placeholder="valeria@universidad.edu.pe" required>
+                <span id="feedback-reg-email" class="feedback-vivo" aria-live="polite"></span>
+              </div>
+
+              <div class="campo-formulario">
+                <label for="reg-pass">Contraseña segura</label>
+                <input type="password" id="reg-pass" class="input-select" placeholder="Crea una contraseña" required>
+
+                <!-- Barra preventiva en tiempo real antes de dar Enter -->
+                <div class="medidor-barra" aria-hidden="true">
+                  <div id="medidor-relleno" class="medidor-relleno"></div>
+                </div>
+                <span id="estado-seguridad-pass" class="feedback-vivo" aria-live="polite">Estado: Escribe una contraseña para verificar seguridad</span>
+
+                <ul class="requisitos-lista">
+                  <li id="item-req-len" class="req-pendiente">✗ Falta: Mínimo 8 caracteres</li>
+                  <li id="item-req-may" class="req-pendiente">✗ Falta: Al menos 1 letra mayúscula</li>
+                  <li id="item-req-num" class="req-pendiente">✗ Falta: Al menos 1 número</li>
+                </ul>
+              </div>
+
+              <!-- Opción de compartir información Sí o No -->
+              <fieldset class="grupo-radio-privacidad">
+                <legend>¿Deseas compartir tus estadísticas anónimas de ahorro CO₂ con tu facultad?</legend>
+                <div class="opciones-si-no">
+                  <label class="check-etiqueta">
+                    <input type="radio" name="compartir-info" value="si" checked> Sí, compartir
+                  </label>
+                  <label class="check-etiqueta">
+                    <input type="radio" name="compartir-info" value="no"> No, mantener privado
+                  </label>
+                </div>
+              </fieldset>
+
+              <div id="mensaje-global-registro" class="alerta-estado" role="alert"></div>
+              <button type="submit" class="btn btn-acento" style="width: 100%;">Guardar perfil y registrar</button>
+            </form>
+
+            <!-- Formulario Login -->
+            <form id="form-login" class="formulario-auth" style="display: none;" novalidate>
+              <h2>Inicia sesión</h2>
+              <div class="campo-formulario">
+                <label for="login-email">Correo electrónico</label>
+                <input type="email" id="login-email" class="input-select" placeholder="tucorreo@universidad.edu.pe" required>
+                <span id="feedback-login-email" class="feedback-vivo" aria-live="polite"></span>
+              </div>
+              <div class="campo-formulario">
+                <label for="login-pass">Contraseña</label>
+                <input type="password" id="login-pass" class="input-select" placeholder="Ingresa tu contraseña" required>
+                <span id="feedback-login-pass" class="feedback-vivo" aria-live="polite"></span>
+              </div>
+              <div id="mensaje-global-login" class="alerta-estado" role="alert"></div>
+              <button type="submit" class="btn btn-acento" style="width: 100%;">Ingresar</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         BLOQUE INFERIOR ESTÁNDAR EN TODOS LOS APARTADOS:
+         SOBRE NOSOTROS, CONTÁCTANOS Y PREGUNTAS FRECUENTES
+         ================================================================= -->
+    <section class="bloque-inferior-ayuda" aria-label="Información institucional, soporte y preguntas frecuentes">
+      <div class="grid-estandar-inferior">
+        <!-- Columna 1: Sobre Nosotros -->
+        <article class="caja-estandar-info">
+          <h2>Sobre nosotros</h2>
+          <p>
+            <strong>ECOHUELLA Perú</strong> es una iniciativa universitaria que busca contrarrestar la huella de carbono estudiantil mediante movilidad sostenible, datos transparentes y metas colaborativas en todo el campus.
+          </p>
+        </article>
+
+        <!-- Columna 2: Contáctanos -->
+        <article class="caja-estandar-info">
+          <h2>Contáctanos</h2>
+          <form id="form-contacto-estandar" class="form-mini-contacto" novalidate>
+            <input type="email" id="contacto-correo" class="input-select" placeholder="Tu correo universitario" required aria-label="Tu correo universitario">
+            <input type="text" id="contacto-mensaje" class="input-select" placeholder="Escribe tu consulta o sugerencia..." required aria-label="Consulta o sugerencia">
+            <button type="submit" class="btn btn-secundario">Enviar mensaje</button>
+            <span id="feedback-contacto-estandar" class="feedback-vivo" aria-live="polite"></span>
+          </form>
+        </article>
+      </div>
+
+      <!-- Preguntas Frecuentes -->
+      <div style="margin-top: 24px;">
+        <h2>Preguntas frecuentes</h2>
+        <div class="lista-faq">
+          <details class="item-faq">
+            <summary>¿Cómo se calcula la reducción de CO₂ en ECOHUELLA Perú?</summary>
+            <p>Utilizamos factores estándar de emisión por kilómetro recorrido comparando vehículos particulares a combustión frente a transporte público, bicicleta o caminata.</p>
+          </details>
+          <details class="item-faq">
+            <summary>¿Es obligatorio compartir mis datos de traslado con mi universidad?</summary>
+            <p>No. En tu Perfil tú decides libremente entre marcar "Sí" o "No" para compartir estadísticas anónimas.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PARA VER DETALLE DE CADA ALTERNATIVA -->
+  <div id="modal-detalle-alt" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-titulo-alt">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <div>
+          <span id="modal-categoria-alt" class="texto-secundario-sm"></span>
+          <h2 id="modal-titulo-alt">Detalle de la alternativa</h2>
+        </div>
+        <button type="button" class="btn btn-borde" id="btn-cerrar-modal-alt">Volver</button>
+      </div>
+      <div id="modal-cuerpo-alt"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-borde" id="btn-cancelar-modal-alt">Cerrar</button>
+        <button type="button" class="btn btn-acento" id="btn-adoptar-alternativa">Adoptar alternativa</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer-unico">
+    <div class="footer-contenedor">
+      <span><strong>ECOHUELLA Perú</strong> — Iniciativa universitaria por un campus libre de emisiones.</span>
+      <div class="footer-enlaces">
+        <a href="#alternativas" data-ir="vista-alternativas">Alternativas</a>
+        <a href="#dano" data-ir="vista-dano">Ver daño</a>
+        <a href="#comparar" data-ir="vista-comparar">Comparar</a>
+        <a href="#perfil" data-ir="vista-perfil">Perfil</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
